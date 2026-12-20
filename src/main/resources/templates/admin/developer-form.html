@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${developerId == null} ? 'New developer' : 'Edit developer')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('developers')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar(${developerId == null} ? 'New developer' : 'Edit developer', 'All fields are validated on the server', ~{::.top-actions})}">
+            <div class="top-actions">
+                <a th:href="@{/admin/developers}" class="btn btn-ghost"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg> Back</a>
+            </div>
+        </header>
+        <main class="admin-content">
+            <div class="card" style="max-width:860px">
+                <div class="card-body">
+                    <div class="alert alert-error" th:if="${formError}">
+                        <svg th:replace="~{fragments/icons :: icon('alert')}"></svg><span th:text="${formError}">Error</span>
+                    </div>
+                    <form th:action="${developerId == null} ? @{/admin/developers} : @{/admin/developers/{id}(id=${developerId})}"
+                          th:object="${form}" method="post" novalidate>
+                        <div class="form-grid">
+                            <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                                <label for="name">Full name</label>
+                                <input id="name" th:field="*{name}" placeholder="Aigul Sadykova">
+                                <div class="field-error" th:errors="*{name}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                                <label for="email">E-mail</label>
+                                <input id="email" type="email" th:field="*{email}" placeholder="name@devstudio.kg">
+                                <div class="field-error" th:errors="*{email}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('specialization')} ? 'has-error'">
+                                <label for="specialization">Specialization</label>
+                                <select id="specialization" th:field="*{specialization}">
+                                    <option th:each="s : ${specializations}" th:value="${s}" th:text="${s.label}">Backend</option>
+                                </select>
+                                <div class="field-error" th:errors="*{specialization}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('experience')} ? 'has-error'">
+                                <label for="experience">Experience, years</label>
+                                <input id="experience" type="number" min="0" max="60" th:field="*{experience}">
+                                <div class="field-error" th:errors="*{experience}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('rating')} ? 'has-error'">
+                                <label for="rating">Rating (0–5)</label>
+                                <input id="rating" type="number" min="0" max="5" step="0.1" th:field="*{rating}">
+                                <div class="field-error" th:errors="*{rating}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('hourlyRate')} ? 'has-error'">
+                                <label for="hourlyRate">Hourly rate, USD</label>
+                                <input id="hourlyRate" type="number" min="1" step="0.5" th:field="*{hourlyRate}">
+                                <div class="field-error" th:errors="*{hourlyRate}"></div>
+                            </div>
+                            <div class="field full" th:classappend="${#fields.hasErrors('skills')} ? 'has-error'">
+                                <label for="skills">Skills</label>
+                                <input id="skills" th:field="*{skills}" placeholder="Java, Spring Boot, PostgreSQL">
+                                <div class="hint">Comma-separated list, shown as tags on the public team page.</div>
+                                <div class="field-error" th:errors="*{skills}"></div>
+                            </div>
+                        </div>
+                        <div class="form-actions mt-3">
+                            <a th:href="@{/admin/developers}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('check')}"></svg> Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New project request')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<section class="portal-hero">
+    <div class="container">
+        <a th:href="@{/portal}" class="btn btn-light btn-sm mb-2"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg> My projects</a>
+        <h1>Request a new project</h1>
+        <p>Describe what you need. A project manager will review the request, approve it and assemble a team.</p>
+    </div>
+</section>
+
+<section class="container portal-body">
+    <div class="grid grid-main">
+        <div class="card">
+            <div class="card-body">
+                <form th:action="@{/portal/projects}" th:object="${form}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="field full" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                            <label for="name">Project name</label>
+                            <input id="name" th:field="*{name}" placeholder="e.g. Online store for our bakery" autofocus>
+                            <div class="field-error" th:errors="*{name}"></div>
+                        </div>
+                        <div class="field full" th:classappend="${#fields.hasErrors('description')} ? 'has-error'">
+                            <label for="description">What should we build?</label>
+                            <textarea id="description" th:field="*{description}" placeholder="Goals, main features, target platforms, integrations…"></textarea>
+                            <div class="field-error" th:errors="*{description}"></div>
+                        </div>
+                        <div class="field" th:classappend="${#fields.hasErrors('budget')} ? 'has-error'">
+                            <label for="budget">Budget, USD</label>
+                            <input id="budget" type="number" min="500" step="100" th:field="*{budget}" placeholder="10000">
+                            <div class="hint">Minimum $500. Tasks are billed by the hour from this budget.</div>
+                            <div class="field-error" th:errors="*{budget}"></div>
+                        </div>
+                        <div class="field" th:classappend="${#fields.hasErrors('deadline')} ? 'has-error'">
+                            <label for="deadline">Desired deadline</label>
+                            <input id="deadline" type="date" th:field="*{deadline}">
+                            <div class="field-error" th:errors="*{deadline}"></div>
+                        </div>
+                    </div>
+                    <div class="form-actions mt-3">
+                        <a th:href="@{/portal}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('send')}"></svg> Send request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h3>What happens next</h3></div>
+            <div class="card-body stack small">
+                <div class="row top"><span class="step-num" style="width:30px;height:30px;font-size:.8rem;margin:0">1</span><div><strong>Review.</strong> <span class="muted">Your request appears as “Pending approval”.</span></div></div>
+                <div class="row top"><span class="step-num" style="width:30px;height:30px;font-size:.8rem;margin:0">2</span><div><strong>Team.</strong> <span class="muted">After approval we add engineers and plan tasks.</span></div></div>
+                <div class="row top"><span class="step-num" style="width:30px;height:30px;font-size:.8rem;margin:0">3</span><div><strong>Delivery.</strong> <span class="muted">Track progress and budget, submit tickets any time.</span></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

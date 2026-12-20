@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<div class="error-page">
+    <div>
+        <div class="error-code gradient-text" th:text="${status ?: 'Oops'}">404</div>
+        <h1 style="color:#fff" th:text="${status == 404} ? 'Page not found' : (${error} ?: 'Something went wrong')">Page not found</h1>
+        <p th:text="${status == 404 and (message == null or message == '' or message == 'No message available')} ? 'The page you are looking for does not exist or was moved.' : (${message} ?: 'Unexpected error')">message</p>
+        <div class="row" style="justify-content:center">
+            <a th:href="@{/}" class="btn btn-white">Go to the homepage</a>
+            <a href="javascript:history.back()" class="btn btn-light">Go back</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create an account')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="auth-page">
+    <aside class="auth-side">
+        <a th:href="@{/}" class="brand">
+            <span class="brand-mark"><svg th:replace="~{fragments/icons :: icon('code')}"></svg></span> DevStudio
+        </a>
+        <div>
+            <h2>Start your project in two minutes.</h2>
+            <p>Create a client account, describe your idea and our manager will assemble a team for you.</p>
+        </div>
+        <div class="auth-quote">
+            <div class="row"><svg th:replace="~{fragments/icons :: icon('check-circle')}"></svg> Free first consultation</div>
+            <div class="row mt-1"><svg th:replace="~{fragments/icons :: icon('check-circle')}"></svg> Fixed budget, transparent costs</div>
+            <div class="row mt-1"><svg th:replace="~{fragments/icons :: icon('check-circle')}"></svg> Live progress tracking</div>
+        </div>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-card">
+            <a th:href="@{/}" class="btn btn-ghost btn-sm mb-2"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg> Back to site</a>
+            <h1>Create an account</h1>
+            <p class="lead">Tell us who you are.</p>
+
+            <div class="alert alert-error" th:if="${formError}">
+                <svg th:replace="~{fragments/icons :: icon('alert')}"></svg><span th:text="${formError}">Error</span>
+            </div>
+
+            <form th:action="@{/register}" th:object="${form}" method="post" class="stack" novalidate>
+                <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                    <label for="name">Full name</label>
+                    <input id="name" th:field="*{name}" placeholder="Aibek Mamatov" autofocus>
+                    <div class="field-error" th:errors="*{name}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                    <label for="email">Work e-mail</label>
+                    <input id="email" type="email" th:field="*{email}" placeholder="you@company.com">
+                    <div class="field-error" th:errors="*{email}"></div>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="company">Company</label>
+                        <input id="company" th:field="*{company}" placeholder="Optional">
+                        <div class="field-error" th:errors="*{company}"></div>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Phone</label>
+                        <input id="phone" th:field="*{phone}" placeholder="+996 …">
+                        <div class="field-error" th:errors="*{phone}"></div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" th:field="*{password}" placeholder="At least 6 characters">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Create account</button>
+            </form>
+
+            <p class="center mt-3 muted">Already a client? <a th:href="@{/login}">Sign in</a></p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

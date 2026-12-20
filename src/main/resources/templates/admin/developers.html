@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Developers')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('developers')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Developers', ${#lists.size(developers)} + ' engineers', ~{::.top-actions})}">
+            <div class="top-actions">
+                <a th:href="@{/admin/developers/new}" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('user-plus')}"></svg> Add developer</a>
+            </div>
+        </header>
+        <main class="admin-content">
+            <form class="toolbar" method="get" th:action="@{/admin/developers}">
+                <div class="input-icon grow">
+                    <svg th:replace="~{fragments/icons :: icon('search')}"></svg>
+                    <input class="input" type="search" name="q" th:value="${q}" placeholder="Search by name or skill">
+                </div>
+                <select class="input" name="specialization" style="width:auto" data-autosubmit>
+                    <option value="">All specializations</option>
+                    <option th:each="s : ${specializations}" th:value="${s}" th:text="${s.label}" th:selected="${s == selectedSpecialization}">Backend</option>
+                </select>
+                <select class="input" name="sort" style="width:auto" data-autosubmit>
+                    <option value="name" th:selected="${sort == 'name'}">Sort: name</option>
+                    <option value="rating" th:selected="${sort == 'rating'}">Sort: rating</option>
+                    <option value="rate" th:selected="${sort == 'rate'}">Sort: hourly rate</option>
+                    <option value="experience" th:selected="${sort == 'experience'}">Sort: experience</option>
+                    <option value="specialization" th:selected="${sort == 'specialization'}">Sort: specialization</option>
+                </select>
+                <button class="btn btn-secondary" type="submit"><svg th:replace="~{fragments/icons :: icon('filter')}"></svg> Apply</button>
+            </form>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr><th>Developer</th><th>Specialization</th><th>Level</th><th>Rating</th><th class="right">Rate</th><th style="width:170px">Workload</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="dev : ${developers}" th:with="w=${workloads.get(dev.id)}">
+                            <td>
+                                <a class="person" th:href="@{/admin/developers/{id}(id=${dev.id})}">
+                                    <span class="avatar" th:classappend="${'av-' + (dev.id % 6)}" th:text="${dev.initials}">AS</span>
+                                    <span><span class="person-name" th:text="${dev.name}">Name</span><br><span class="person-sub" th:text="${dev.email}">email</span></span>
+                                </a>
+                            </td>
+                            <td><span class="chip chip-primary"><svg th:replace="~{fragments/icons :: icon(${dev.specialization.icon})}"></svg><span th:text="${dev.specialization.label}">Backend</span></span></td>
+                            <td><span th:text="${dev.level.label}">Senior</span><div class="xs muted" th:text="${dev.experience} + ' yrs'">7 yrs</div></td>
+                            <td><span class="stars"><svg th:replace="~{fragments/icons :: icon('star')}"></svg><span th:text="${dev.rating}">4.8</span></span></td>
+                            <td class="right nowrap" th:text="${@fmt.money(dev.hourlyRate)} + '/h'">$35/h</td>
+                            <td>
+                                <div class="progress-label"><span th:text="${w.activeTasks()} + ' / ' + ${w.capacity()} + ' tasks'">2/4</span></div>
+                                <div class="progress sm" th:classappend="${w.loadPercent >= 100} ? 'warn'"><span th:style="'width:' + ${w.loadPercent} + '%'"></span></div>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-secondary btn-sm btn-icon" th:href="@{/admin/developers/{id}/edit(id=${dev.id})}" title="Edit"><svg th:replace="~{fragments/icons :: icon('pencil')}"></svg></a>
+                                    <form th:action="@{/admin/developers/{id}/delete(id=${dev.id})}" method="post" class="inline-form"
+                                          th:attr="data-confirm='Remove ' + ${dev.name} + ' from the company?'">
+                                        <button class="btn btn-danger btn-sm btn-icon" title="Delete"><svg th:replace="~{fragments/icons :: icon('trash')}"></svg></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(developers)}">
+                    <svg th:replace="~{fragments/icons :: icon('search')}"></svg><h4>Nobody found</h4>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

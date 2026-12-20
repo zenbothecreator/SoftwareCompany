@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tasks')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('tasks')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Tasks', 'All tasks across projects', ~{})}"></header>
+        <main class="admin-content">
+            <div class="toolbar">
+                <div class="tabs">
+                    <a class="chip-link" th:href="@{/admin/tasks}" th:classappend="${selectedStatus == null} ? 'active'">All</a>
+                    <a class="chip-link" th:each="s : ${statuses}" th:href="@{/admin/tasks(status=${s})}"
+                       th:classappend="${s == selectedStatus} ? 'active'" th:text="${s.label}">To do</a>
+                </div>
+                <span class="muted small" style="margin-left:auto" th:text="${#lists.size(tasks)} + ' tasks'">10</span>
+            </div>
+            <div class="card">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Task</th><th>Project</th><th>Engineer</th><th class="right">Hours</th><th class="right">Cost</th><th>Status</th><th class="right">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${tasks}">
+                            <td><div class="strong" th:text="${t.title}">Title</div><div class="xs muted" th:text="${t.completedAt != null} ? 'Completed ' + ${#temporals.format(t.completedAt, 'd MMM yyyy')} : 'Created ' + ${#temporals.format(t.createdAt, 'd MMM yyyy')}">date</div></td>
+                            <td><a th:href="@{/admin/projects/{id}(id=${t.projectId})}" th:text="${t.projectName}">Project</a><div class="xs muted" th:text="${t.project.client.displayCompany}">client</div></td>
+                            <td>
+                                <a class="person" th:if="${t.developer != null}" th:href="@{/admin/developers/{id}(id=${t.developer.id})}">
+                                    <span class="avatar avatar-sm" th:classappend="${'av-' + (t.developer.id % 6)}" th:text="${t.developer.initials}">AS</span>
+                                    <span class="small" th:text="${t.developer.name}">Name</span>
+                                </a>
+                                <span class="muted small" th:if="${t.developer == null}">Former engineer</span>
+                            </td>
+                            <td class="right" th:text="${t.estimatedHours}">8</td>
+                            <td class="right nowrap" th:text="${@fmt.money(t.cost)}">$280</td>
+                            <td><span class="badge" th:classappend="${t.status.cssClass}" th:text="${t.status.label}">Done</span></td>
+                            <td>
+                                <div class="actions" th:if="${t.project.status.name() == 'ACTIVE'}">
+                                    <form th:each="next : ${t.status.nextStatuses()}" th:action="@{/admin/tasks/{id}/status(id=${t.id})}" method="post" class="inline-form">
+                                        <input type="hidden" name="value" th:value="${next}">
+                                        <button class="btn btn-sm" th:classappend="${next.name() == 'CANCELLED'} ? 'btn-danger' : (${next.name() == 'DONE'} ? 'btn-success' : 'btn-secondary')"
+                                                th:title="${next.label}" th:switch="${next.name()}">
+                                            <th:block th:case="'IN_PROGRESS'">Start</th:block>
+                                            <th:block th:case="'DONE'">Done</th:block>
+                                            <th:block th:case="'TODO'">Pause</th:block>
+                                            <th:block th:case="'CANCELLED'"><svg th:replace="~{fragments/icons :: icon('x')}"></svg></th:block>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(tasks)}"><svg th:replace="~{fragments/icons :: icon('check-square')}"></svg><h4>No tasks with this status</h4></div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

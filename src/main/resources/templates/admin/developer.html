@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${developer.name})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('developers')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar(${developer.name}, ${developer.level.label + ' ' + developer.specialization.label + ' engineer'}, ~{::.top-actions})}">
+            <div class="top-actions row">
+                <a th:href="@{/admin/developers}" class="btn btn-ghost"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg> All developers</a>
+                <a th:href="@{/admin/developers/{id}/edit(id=${developer.id})}" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('pencil')}"></svg> Edit</a>
+            </div>
+        </header>
+        <main class="admin-content">
+            <div class="grid grid-main">
+                <div class="stack">
+                    <div class="card">
+                        <div class="card-header"><h3>Tasks</h3><span class="muted small" th:text="${#lists.size(tasks)} + ' total'">5</span></div>
+                        <div class="table-wrap" th:if="${!#lists.isEmpty(tasks)}">
+                            <table class="table">
+                                <thead><tr><th>Task</th><th>Project</th><th class="right">Hours</th><th class="right">Cost</th><th>Status</th></tr></thead>
+                                <tbody>
+                                <tr th:each="t : ${tasks}">
+                                    <td class="strong" th:text="${t.title}">Title</td>
+                                    <td><a th:href="@{/admin/projects/{id}(id=${t.projectId})}" th:text="${t.projectName}">Project</a></td>
+                                    <td class="right" th:text="${t.estimatedHours}">8</td>
+                                    <td class="right nowrap" th:text="${@fmt.money(t.cost)}">$280</td>
+                                    <td><span class="badge" th:classappend="${t.status.cssClass}" th:text="${t.status.label}">Done</span></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty" th:if="${#lists.isEmpty(tasks)}"><svg th:replace="~{fragments/icons :: icon('layers')}"></svg><h4>No tasks yet</h4></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>Projects</h3></div>
+                        <div class="member" th:each="p : ${projects}">
+                            <span class="kpi-icon" style="width:36px;height:36px"><svg th:replace="~{fragments/icons :: icon('briefcase')}"></svg></span>
+                            <div class="grow">
+                                <a class="person-name" th:href="@{/admin/projects/{id}(id=${p.id})}" th:text="${p.name}">Project</a>
+                                <div class="person-sub" th:text="${p.client.displayCompany}">Client</div>
+                            </div>
+                            <span class="badge" th:classappend="${p.status.cssClass}" th:text="${p.status.label}">Active</span>
+                        </div>
+                        <div class="empty" th:if="${#lists.isEmpty(projects)}"><p class="mb-0">Not a member of any project.</p></div>
+                    </div>
+                </div>
+                <div class="stack">
+                    <div class="card">
+                        <div class="card-body center">
+                            <span class="avatar avatar-lg" th:classappend="${'av-' + (developer.id % 6)}" th:text="${developer.initials}">AS</span>
+                            <h3 class="mt-2 mb-0" th:text="${developer.name}">Name</h3>
+                            <div class="muted small" th:text="${developer.email}">email</div>
+                            <div class="chips mt-2" style="justify-content:center">
+                                <span class="chip" th:each="skill : ${developer.skillList}" th:text="${skill}">Java</span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <dl class="detail-list">
+                                <div><dt>Specialization</dt><dd th:text="${developer.specialization.label}">Backend</dd></div>
+                                <div><dt>Experience</dt><dd th:text="${developer.experience} + ' years'">7</dd></div>
+                                <div><dt>Rating</dt><dd class="stars"><svg th:replace="~{fragments/icons :: icon('star')}"></svg><span th:text="${developer.rating}">4.8</span></dd></div>
+                                <div><dt>Hourly rate</dt><dd th:text="${@fmt.money(developer.hourlyRate)}">$35</dd></div>
+                                <div><dt>Joined</dt><dd th:text="${#temporals.format(developer.createdAt, 'd MMM yyyy')}">date</dd></div>
+                            </dl>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="progress-label"><span>Workload</span><strong th:text="${workload.activeTasks()} + ' / ' + ${workload.capacity()} + ' active tasks'">2/4</strong></div>
+                            <div class="progress" th:classappend="${workload.loadPercent >= 100} ? 'warn'"><span th:style="'width:' + ${workload.loadPercent} + '%'"></span></div>
+                            <p class="xs muted mt-1 mb-0" th:text="${workload.available} ? 'Can take new tasks' : 'At full capacity'">Can take new tasks</p>
+                        </div>
+                    </div>
+                    <form th:action="@{/admin/developers/{id}/delete(id=${developer.id})}" method="post"
+                          th:attr="data-confirm='Remove ' + ${developer.name} + ' from the company?'">
+                        <button class="btn btn-danger btn-block"><svg th:replace="~{fragments/icons :: icon('trash')}"></svg> Remove developer</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

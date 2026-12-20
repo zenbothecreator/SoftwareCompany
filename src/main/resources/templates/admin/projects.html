@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Projects')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('projects')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Projects', 'Approve requests, build teams and track delivery', ~{::.top-actions})}">
+            <div class="top-actions">
+                <a th:href="@{/admin/projects/new}" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg> New project</a>
+            </div>
+        </header>
+        <main class="admin-content">
+            <div class="toolbar">
+                <div class="tabs">
+                    <a class="chip-link" th:href="@{/admin/projects}" th:classappend="${selectedStatus == null} ? 'active'">All</a>
+                    <a class="chip-link" th:each="s : ${statuses}" th:href="@{/admin/projects(status=${s})}"
+                       th:classappend="${s == selectedStatus} ? 'active'" th:text="${s.label}">Active</a>
+                </div>
+            </div>
+
+            <div class="grid grid-2" th:if="${!#lists.isEmpty(projects)}">
+                <a class="card card-hover project-card" th:each="p : ${projects}" th:href="@{/admin/projects/{id}(id=${p.id})}">
+                    <div class="row between top">
+                        <div class="grow">
+                            <div class="title" th:text="${p.name}">Project</div>
+                            <div class="xs muted" th:text="${p.client.displayCompany} + ' · ' + ${p.client.name}">Client</div>
+                        </div>
+                        <div class="row">
+                            <span class="badge prio-critical" th:if="${p.overdue}">Overdue</span>
+                            <span class="badge" th:classappend="${p.status.cssClass}" th:text="${p.status.label}">Active</span>
+                        </div>
+                    </div>
+                    <p class="desc" th:text="${p.description}">Description</p>
+                    <div class="grid grid-2" style="gap:16px">
+                        <div>
+                            <div class="progress-label"><span>Progress</span><strong th:text="${p.progress} + '%'">50%</strong></div>
+                            <div class="progress sm"><span th:style="'width:' + ${p.progress} + '%'"></span></div>
+                        </div>
+                        <div>
+                            <div class="progress-label"><span>Budget used</span><strong th:text="${p.budgetUsagePercent} + '%'">20%</strong></div>
+                            <div class="progress sm ok" th:classappend="${p.budgetUsagePercent > 85} ? 'warn'"><span th:style="'width:' + ${p.budgetUsagePercent} + '%'"></span></div>
+                        </div>
+                    </div>
+                    <div class="row between">
+                        <div class="meta-row">
+                            <span><svg th:replace="~{fragments/icons :: icon('wallet')}"></svg><span th:text="${@fmt.money(p.budget)}">$15,000</span></span>
+                            <span><svg th:replace="~{fragments/icons :: icon('check-square')}"></svg><span th:text="${p.doneTaskCount} + '/' + ${p.plannedTaskCount}">2/4</span></span>
+                            <span th:if="${p.deadline != null}"><svg th:replace="~{fragments/icons :: icon('calendar')}"></svg><span th:text="${#temporals.format(p.deadline, 'd MMM yyyy')}">date</span></span>
+                        </div>
+                        <div class="avatar-stack">
+                            <span class="avatar avatar-sm" th:each="d : ${p.team}" th:classappend="${'av-' + (d.id % 6)}" th:text="${d.initials}" th:title="${d.name}">AS</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="card empty" th:if="${#lists.isEmpty(projects)}">
+                <svg th:replace="~{fragments/icons :: icon('briefcase')}"></svg><h4>No projects with this status</h4>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

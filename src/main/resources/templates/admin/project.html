@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${project.name})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('projects')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar(${project.name}, ${project.client.displayCompany} + ' · ' + ${project.client.name} + ' · ' + ${project.client.email}, ~{::.top-actions})}">
+            <div class="top-actions row">
+                <span class="badge" th:classappend="${project.status.cssClass}" th:text="${project.status.label}">Active</span>
+                <a th:if="${!project.status.closed}" th:href="@{/admin/projects/{id}/edit(id=${project.id})}" class="btn btn-secondary"><svg th:replace="~{fragments/icons :: icon('pencil')}"></svg> Edit</a>
+            </div>
+        </header>
+        <main class="admin-content">
+            <div class="card mb-3" th:if="${!#sets.isEmpty(project.status.nextStatuses())}">
+                <div class="card-body row between wrap">
+                    <div>
+                        <h3 class="mb-0">Workflow</h3>
+                        <p class="muted small mb-0" th:switch="${project.status.name()}">
+                            <span th:case="'PENDING'">The client is waiting for approval. Approve to start assigning tasks.</span>
+                            <span th:case="'ACTIVE'">Work in progress. Complete when all tasks are done, or cancel (open tasks will be cancelled).</span>
+                        </p>
+                    </div>
+                    <div class="status-actions">
+                        <form th:each="next : ${project.status.nextStatuses()}" th:action="@{/admin/projects/{id}/status(id=${project.id})}" method="post"
+                              class="inline-form" th:attr="data-confirm=${next.name() == 'CANCELLED'} ? 'Cancel this project? Open tasks will be cancelled and open tickets rejected.' : null">
+                            <input type="hidden" name="value" th:value="${next}">
+                            <button th:switch="${next.name()}" class="btn"
+                                    th:classappend="${next.name() == 'CANCELLED'} ? 'btn-danger' : (${next.name() == 'COMPLETED'} ? 'btn-success' : 'btn-primary')">
+                                <th:block th:case="'ACTIVE'"><svg th:replace="~{fragments/icons :: icon('play')}"></svg> Approve &amp; start</th:block>
+                                <th:block th:case="'COMPLETED'"><svg th:replace="~{fragments/icons :: icon('check')}"></svg> Mark completed</th:block>
+                                <th:block th:case="'CANCELLED'"><svg th:replace="~{fragments/icons :: icon('x')}"></svg> Cancel project</th:block>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-4 mb-3">
+                <div class="card kpi">
+                    <div class="ring ring-sm" th:style="'--p:' + ${project.progress}" data-label=""></div>
+                    <div><div class="kpi-value" th:text="${project.progress} + '%'">50%</div><div class="kpi-label" th:text="${project.doneTaskCount} + ' of ' + ${project.plannedTaskCount} + ' tasks done'">2 of 4</div></div>
+                </div>
+                <div class="card kpi">
+                    <div class="kpi-icon"><svg th:replace="~{fragments/icons :: icon('wallet')}"></svg></div>
+                    <div><div class="kpi-value" th:text="${@fmt.money(project.budget)}">$15,000</div><div class="kpi-label">Budget</div></div>
+                </div>
+                <div class="card kpi">
+                    <div class="kpi-icon amber"><svg th:replace="~{fragments/icons :: icon('dollar')}"></svg></div>
+                    <div><div class="kpi-value" th:text="${@fmt.money(project.committedCost)}">$2,888</div><div class="kpi-label" th:text="${project.budgetUsagePercent} + '% of budget committed'">20%</div></div>
+                </div>
+                <div class="card kpi">
+                    <div class="kpi-icon green"><svg th:replace="~{fragments/icons :: icon('check-circle')}"></svg></div>
+                    <div><div class="kpi-value" th:text="${@fmt.money(project.remainingBudget)}">$12,112</div><div class="kpi-label">Remaining</div></div>
+                </div>
+            </div>
+
+            <div class="grid grid-main">
+                <div class="stack">
+                    <div class="card" id="tasks">
+                        <div class="card-header"><h3>Tasks</h3><span class="muted small">Cost = hours × developer's hourly rate</span></div>
+                        <div class="table-wrap" th:if="${!#lists.isEmpty(project.tasks)}">
+                            <table class="table">
+                                <thead><tr><th>Task</th><th>Engineer</th><th class="right">Cost</th><th>Status</th><th class="right">Actions</th></tr></thead>
+                                <tbody>
+                                <tr th:each="t : ${project.tasks}">
+                                    <td><div class="strong" th:text="${t.title}">Title</div><div class="xs muted" th:text="${t.estimatedHours} + ' h · ' + ${#temporals.format(t.createdAt, 'd MMM')}">8 h</div></td>
+                                    <td>
+                                        <div class="person" th:if="${t.developer != null}">
+                                            <span class="avatar avatar-sm" th:classappend="${'av-' + (t.developer.id % 6)}" th:text="${t.developer.initials}">AS</span>
+                                            <span class="small" th:text="${t.developer.name}">Name</span>
+                                        </div>
+                                        <span class="muted small" th:if="${t.developer == null}">Former engineer</span>
+                                    </td>
+                                    <td class="right nowrap" th:text="${@fmt.money(t.cost)}">$840</td>
+                                    <td><span class="badge" th:classappend="${t.status.cssClass}" th:text="${t.status.label}">Done</span></td>
+                                    <td>
+                                        <div class="actions" th:if="${project.status.name() == 'ACTIVE'}">
+                                            <form th:each="next : ${t.status.nextStatuses()}" th:action="@{/admin/tasks/{id}/status(id=${t.id})}" method="post" class="inline-form">
+                                                <input type="hidden" name="value" th:value="${next}">
+                                                <button class="btn btn-sm" th:classappend="${next.name() == 'CANCELLED'} ? 'btn-danger' : (${next.name() == 'DONE'} ? 'btn-success' : 'btn-secondary')"
+                                                        th:title="${next.label}" th:switch="${next.name()}">
+                                                    <th:block th:case="'IN_PROGRESS'">Start</th:block>
+                                                    <th:block th:case="'DONE'">Done</th:block>
+                                                    <th:block th:case="'TODO'">Pause</th:block>
+                                                    <th:block th:case="'CANCELLED'"><svg th:replace="~{fragments/icons :: icon('x')}"></svg></th:block>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty" th:if="${#lists.isEmpty(project.tasks)}">
+                            <svg th:replace="~{fragments/icons :: icon('layers')}"></svg><h4>No tasks yet</h4>
+                            <p class="mb-0" th:if="${project.status.name() == 'PENDING'}">Approve the project to start assigning tasks.</p>
+                        </div>
+                        <div class="card-footer" th:if="${project.status.name() == 'ACTIVE'}">
+                            <form th:action="@{/admin/projects/{id}/tasks(id=${project.id})}" th:object="${taskForm}" method="post" novalidate>
+                                <h4 class="mb-2">Assign a new task</h4>
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label for="title">Title</label>
+                                        <input id="title" th:field="*{title}" placeholder="e.g. Implement push notifications">
+                                    </div>
+                                    <div class="field">
+                                        <label for="developerId">Engineer</label>
+                                        <select id="developerId" th:field="*{developerId}">
+                                            <option value="">Choose</option>
+                                            <option th:each="d : ${allDevelopers}" th:value="${d.id}"
+                                                    th:with="w=${workloads.get(d.id)}"
+                                                    th:disabled="${!w.available}"
+                                                    th:text="${d.specialization.label} + ' · ' + ${d.name} + ' · ' + ${@fmt.money(d.hourlyRate)} + '/h · ' + ${w.activeTasks()} + '/' + ${w.capacity()} + ' tasks' + (${project.hasMember(d.id)} ? ' · in team' : '')">dev</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="estimatedHours">Estimated hours</label>
+                                        <input id="estimatedHours" type="number" min="1" max="1000" th:field="*{estimatedHours}">
+                                    </div>
+                                    <div class="field">
+                                        <label for="description">Description</label>
+                                        <input id="description" th:field="*{description}" placeholder="Optional">
+                                    </div>
+                                </div>
+                                <div class="form-actions mt-2">
+                                    <span class="muted xs grow">The engineer is added to the team automatically. Budget and workload limits are checked.</span>
+                                    <button type="submit" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg> Assign task</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>Tickets from the client</h3><a th:href="@{/admin/tickets}" class="small">Ticket queue →</a></div>
+                        <div class="ticket-item" th:each="t : ${tickets}">
+                            <div class="row between">
+                                <div class="row"><span class="mono muted" th:text="'#' + ${t.id}">#1</span><strong th:text="${t.title}">Title</strong></div>
+                                <div class="row">
+                                    <span class="badge" th:classappend="${t.priority.cssClass}" th:text="${t.priority.label}">High</span>
+                                    <span class="badge" th:classappend="${t.status.cssClass}" th:text="${t.status.label}">Open</span>
+                                </div>
+                            </div>
+                            <p class="small muted mt-1 mb-0" th:text="${t.specialization.label} + ' · ' + ${t.description}">desc</p>
+                        </div>
+                        <div class="empty" th:if="${#lists.isEmpty(tickets)}"><p class="mb-0">No tickets for this project.</p></div>
+                    </div>
+                </div>
+
+                <div class="stack">
+                    <div class="card" id="team">
+                        <div class="card-header"><h3>Team</h3><span class="muted small" th:text="${#sets.size(project.team)} + ' members'">4</span></div>
+                        <div class="member" th:each="d : ${project.team}" th:with="w=${workloads.get(d.id)}">
+                            <span class="avatar" th:classappend="${'av-' + (d.id % 6)}" th:text="${d.initials}">AS</span>
+                            <div class="grow">
+                                <a class="person-name" th:href="@{/admin/developers/{id}(id=${d.id})}" th:text="${d.name}">Name</a>
+                                <div class="person-sub" th:text="${d.specialization.label} + ' · ' + ${@fmt.money(d.hourlyRate)} + '/h'">Backend</div>
+                            </div>
+                            <span class="load-pill" th:classappend="${w.activeTasks() >= w.capacity()} ? 'full' : (${w.activeTasks() > 1} ? 'busy' : '')"
+                                  th:text="${w.activeTasks()} + '/' + ${w.capacity()}">1/4</span>
+                            <form th:if="${!project.status.closed}" th:action="@{/admin/projects/{id}/members/{devId}/remove(id=${project.id}, devId=${d.id})}"
+                                  method="post" class="inline-form" th:attr="data-confirm='Remove ' + ${d.name} + ' from the team?'">
+                                <button class="btn btn-ghost btn-sm btn-icon" title="Remove from team"><svg th:replace="~{fragments/icons :: icon('user-minus')}"></svg></button>
+                            </form>
+                        </div>
+                        <div class="empty" th:if="${#sets.isEmpty(project.team)}"><p class="mb-0">Nobody in the team yet.</p></div>
+                        <div class="card-footer" th:if="${!project.status.closed and !#lists.isEmpty(availableDevelopers)}">
+                            <form th:action="@{/admin/projects/{id}/members(id=${project.id})}" method="post" class="row">
+                                <select name="developerId" class="input grow" required>
+                                    <option th:each="d : ${availableDevelopers}" th:value="${d.id}" th:text="${d.specialization.label} + ' · ' + ${d.name}">dev</option>
+                                </select>
+                                <button class="btn btn-primary btn-icon" title="Add to team"><svg th:replace="~{fragments/icons :: icon('user-plus')}"></svg></button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>Details</h3></div>
+                        <div class="card-body">
+                            <p class="small muted" th:text="${project.description}">desc</p>
+                            <dl class="detail-list">
+                                <div><dt>Client</dt><dd th:text="${project.client.displayCompany}">Client</dd></div>
+                                <div><dt>Contact</dt><dd th:text="${project.client.phone ?: project.client.email}">phone</dd></div>
+                                <div><dt>Created</dt><dd th:text="${#temporals.format(project.createdAt, 'd MMM yyyy')}">date</dd></div>
+                                <div><dt>Deadline</dt><dd th:text="${project.deadline != null} ? ${#temporals.format(project.deadline, 'd MMM yyyy')} : '—'">date</dd></div>
+                                <div><dt>Delivered</dt><dd th:text="${@fmt.money(project.spentCost)}">$1,320</dd></div>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <form th:if="${project.status.name() != 'ACTIVE'}" th:action="@{/admin/projects/{id}/delete(id=${project.id})}" method="post"
+                          data-confirm="Delete this project with all tasks and tickets?">
+                        <button class="btn btn-danger btn-block"><svg th:replace="~{fragments/icons :: icon('trash')}"></svg> Delete project</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

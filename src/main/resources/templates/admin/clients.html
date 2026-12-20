@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Clients')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('clients')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Clients', ${#lists.size(clients)} + ' customer accounts', ~{::.top-actions})}">
+            <div class="top-actions">
+                <a th:href="@{/admin/clients/new}" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg> Add client</a>
+            </div>
+        </header>
+        <main class="admin-content">
+            <div class="card">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Client</th><th>Company</th><th>Contacts</th><th>Projects</th><th>Since</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${clients}" th:with="ps=${projectsByClient.get(c.id)}">
+                            <td>
+                                <div class="person">
+                                    <span class="avatar" th:classappend="${'av-' + (c.id % 6)}" th:text="${c.initials}">AM</span>
+                                    <span class="person-name" th:text="${c.name}">Name</span>
+                                </div>
+                            </td>
+                            <td class="strong" th:text="${c.company ?: '—'}">TezPay</td>
+                            <td class="small">
+                                <div class="row" style="gap:6px"><svg th:replace="~{fragments/icons :: icon('mail')}"></svg><span th:text="${c.email}">email</span></div>
+                                <div class="row muted" style="gap:6px" th:if="${c.phone != null}"><svg th:replace="~{fragments/icons :: icon('phone')}"></svg><span th:text="${c.phone}">phone</span></div>
+                            </td>
+                            <td>
+                                <div class="chips" th:if="${ps != null}">
+                                    <a th:each="p : ${ps}" th:href="@{/admin/projects/{id}(id=${p.id})}" class="badge" th:classappend="${p.status.cssClass}" th:text="${p.name}">Project</a>
+                                </div>
+                                <span class="muted small" th:if="${ps == null}">No projects</span>
+                            </td>
+                            <td class="muted small nowrap" th:text="${#temporals.format(c.createdAt, 'd MMM yyyy')}">date</td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-secondary btn-sm btn-icon" th:href="@{/admin/clients/{id}/edit(id=${c.id})}" title="Edit"><svg th:replace="~{fragments/icons :: icon('pencil')}"></svg></a>
+                                    <form th:action="@{/admin/clients/{id}/delete(id=${c.id})}" method="post" class="inline-form"
+                                          th:attr="data-confirm='Delete ' + ${c.displayCompany} + ' with all projects, tasks and tickets?'">
+                                        <button class="btn btn-danger btn-sm btn-icon" title="Delete"><svg th:replace="~{fragments/icons :: icon('trash')}"></svg></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

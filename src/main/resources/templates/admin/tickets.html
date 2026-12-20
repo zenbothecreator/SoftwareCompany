@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ticket queue')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('tickets')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Ticket queue', 'Priority queue: Critical → High → Normal → Low, then oldest first', ~{})}"></header>
+        <main class="admin-content">
+            <div class="process-band">
+                <div>
+                    <h3>Process the next ticket</h3>
+                    <p>Takes the most urgent ticket of an active project and assigns it to the best free engineer of the required specialization.</p>
+                </div>
+                <form th:action="@{/admin/tickets/process-next}" method="post">
+                    <input type="number" name="hours" value="8" min="1" max="1000" title="Estimated hours">
+                    <span class="small">hours</span>
+                    <button class="btn btn-white" th:disabled="${#lists.isEmpty(queue)}"><svg th:replace="~{fragments/icons :: icon('zap')}"></svg> Process next</button>
+                </form>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header"><h3>Open tickets</h3><span class="badge st-open" th:text="${#lists.size(queue)} + ' in queue'">5</span></div>
+                <div class="queue-item" th:each="t, it : ${queue}" th:classappend="${it.first} ? 'first'">
+                    <span class="queue-pos" th:text="${it.count}">1</span>
+                    <div class="grow">
+                        <div class="row between wrap">
+                            <div>
+                                <strong th:text="${t.title}">Title</strong>
+                                <span class="mono muted xs" th:text="'#' + ${t.id}">#1</span>
+                            </div>
+                            <div class="row">
+                                <span class="chip"><svg th:replace="~{fragments/icons :: icon(${t.specialization.icon})}"></svg><span th:text="${t.specialization.label}">Backend</span></span>
+                                <span class="badge" th:classappend="${t.priority.cssClass}" th:text="${t.priority.label}">Critical</span>
+                            </div>
+                        </div>
+                        <p class="small muted mt-1 mb-0" th:text="${t.description}">desc</p>
+                        <div class="xs muted mt-1">
+                            <a th:href="@{/admin/projects/{id}(id=${t.projectId})}" th:text="${t.projectName}">Project</a>
+                            · <span th:text="${t.clientName}">Client</span>
+                            · <span th:text="${#temporals.format(t.createdAt, 'd MMM yyyy, HH:mm')}">date</span>
+                            <span class="badge st-pending" th:if="${t.project.status.name() == 'PENDING'}">project awaiting approval</span>
+                        </div>
+                        <div class="assign-form" th:if="${t.project.status.name() == 'ACTIVE'}">
+                            <form th:action="@{/admin/tickets/{id}/assign(id=${t.id})}" method="post" class="row" style="gap:8px">
+                                <select name="developerId" class="input">
+                                    <option value="">Auto-pick best engineer</option>
+                                    <option th:each="d : ${developersBySpecialization.get(t.specialization)}" th:value="${d.id}"
+                                            th:text="${d.name} + ' · ' + ${@fmt.money(d.hourlyRate)} + '/h'">dev</option>
+                                </select>
+                                <input type="number" name="hours" value="8" min="1" max="1000" class="input" title="Estimated hours">
+                                <button class="btn btn-primary btn-sm"><svg th:replace="~{fragments/icons :: icon('check')}"></svg> Assign</button>
+                            </form>
+                            <form th:action="@{/admin/tickets/{id}/reject(id=${t.id})}" method="post" class="inline-form" data-confirm="Reject this ticket?">
+                                <button class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(queue)}">
+                    <svg th:replace="~{fragments/icons :: icon('check-circle')}"></svg><h4>The queue is empty</h4><p class="mb-0">All tickets are processed.</p>
+                </div>
+            </div>
+
+            <div class="card" th:if="${!#lists.isEmpty(history)}">
+                <div class="card-header"><h3>Processed tickets</h3></div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>#</th><th>Ticket</th><th>Project</th><th>Priority</th><th>Status</th><th>Task</th></tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${history}">
+                            <td class="mono muted" th:text="${t.id}">1</td>
+                            <td class="strong" th:text="${t.title}">Title</td>
+                            <td><a th:href="@{/admin/projects/{id}(id=${t.projectId})}" th:text="${t.projectName}">Project</a></td>
+                            <td><span class="badge" th:classappend="${t.priority.cssClass}" th:text="${t.priority.label}">High</span></td>
+                            <td><span class="badge" th:classappend="${t.status.cssClass}" th:text="${t.status.label}">Assigned</span></td>
+                            <td class="mono muted" th:text="${t.taskId != null} ? 'task #' + ${t.taskId} : '—'">task</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

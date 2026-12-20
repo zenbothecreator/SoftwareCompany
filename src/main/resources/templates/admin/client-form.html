@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${clientId == null} ? 'New client' : 'Edit client')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('clients')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar(${clientId == null} ? 'New client' : 'Edit client', 'Client account for the customer portal', ~{::.top-actions})}">
+            <div class="top-actions">
+                <a th:href="@{/admin/clients}" class="btn btn-ghost"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg> Back</a>
+            </div>
+        </header>
+        <main class="admin-content">
+            <div class="card" style="max-width:860px">
+                <div class="card-body">
+                    <div class="alert alert-error" th:if="${formError}">
+                        <svg th:replace="~{fragments/icons :: icon('alert')}"></svg><span th:text="${formError}">Error</span>
+                    </div>
+                    <form th:action="${clientId == null} ? @{/admin/clients} : @{/admin/clients/{id}(id=${clientId})}"
+                          th:object="${form}" method="post" novalidate>
+                        <div class="form-grid">
+                            <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                                <label for="name">Contact person</label>
+                                <input id="name" th:field="*{name}">
+                                <div class="field-error" th:errors="*{name}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('company')} ? 'has-error'">
+                                <label for="company">Company</label>
+                                <input id="company" th:field="*{company}">
+                                <div class="field-error" th:errors="*{company}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                                <label for="email">E-mail (login)</label>
+                                <input id="email" type="email" th:field="*{email}">
+                                <div class="field-error" th:errors="*{email}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'">
+                                <label for="phone">Phone</label>
+                                <input id="phone" th:field="*{phone}">
+                                <div class="field-error" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="field full">
+                                <label for="password" th:text="${clientId == null} ? 'Password' : 'New password'">Password</label>
+                                <input id="password" type="password" th:field="*{password}" autocomplete="new-password"
+                                       th:placeholder="${clientId == null} ? 'At least 6 characters' : 'Leave empty to keep the current password'">
+                            </div>
+                        </div>
+                        <div class="form-actions mt-3">
+                            <a th:href="@{/admin/clients}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('check')}"></svg> Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

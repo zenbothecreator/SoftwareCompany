@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${projectId == null} ? 'New project' : 'Edit project')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('projects')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar(${projectId == null} ? 'New project' : 'Edit project', ${projectId == null} ? 'A project created by an admin starts immediately' : 'Budget cannot go below the cost already committed', ~{::.top-actions})}">
+            <div class="top-actions">
+                <a th:href="${projectId == null} ? @{/admin/projects} : @{/admin/projects/{id}(id=${projectId})}" class="btn btn-ghost"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg> Back</a>
+            </div>
+        </header>
+        <main class="admin-content">
+            <div class="card" style="max-width:860px">
+                <div class="card-body">
+                    <div class="alert alert-error" th:if="${formError}">
+                        <svg th:replace="~{fragments/icons :: icon('alert')}"></svg><span th:text="${formError}">Error</span>
+                    </div>
+                    <form th:action="${projectId == null} ? @{/admin/projects} : @{/admin/projects/{id}(id=${projectId})}"
+                          th:object="${form}" method="post" novalidate>
+                        <div class="form-grid">
+                            <div class="field full" th:if="${projectId == null}">
+                                <label for="clientId">Client</label>
+                                <select id="clientId" th:field="*{clientId}">
+                                    <option value="">Choose a client</option>
+                                    <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.displayCompany} + ' (' + ${c.name} + ')'">Client</option>
+                                </select>
+                            </div>
+                            <div class="field full" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                                <label for="name">Project name</label>
+                                <input id="name" th:field="*{name}">
+                                <div class="field-error" th:errors="*{name}"></div>
+                            </div>
+                            <div class="field full" th:classappend="${#fields.hasErrors('description')} ? 'has-error'">
+                                <label for="description">Description</label>
+                                <textarea id="description" th:field="*{description}"></textarea>
+                                <div class="field-error" th:errors="*{description}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('budget')} ? 'has-error'">
+                                <label for="budget">Budget, USD</label>
+                                <input id="budget" type="number" min="500" step="100" th:field="*{budget}">
+                                <div class="field-error" th:errors="*{budget}"></div>
+                            </div>
+                            <div class="field" th:classappend="${#fields.hasErrors('deadline')} ? 'has-error'">
+                                <label for="deadline">Deadline</label>
+                                <input id="deadline" type="date" th:field="*{deadline}">
+                                <div class="field-error" th:errors="*{deadline}"></div>
+                            </div>
+                        </div>
+                        <div class="form-actions mt-3">
+                            <a th:href="@{/admin/projects}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('check')}"></svg> Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

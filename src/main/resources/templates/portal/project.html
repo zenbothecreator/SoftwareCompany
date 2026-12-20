@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${project.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<section class="portal-hero">
+    <div class="container">
+        <a th:href="@{/portal}" class="btn btn-light btn-sm mb-2"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg> My projects</a>
+        <div class="row between wrap">
+            <div>
+                <div class="row mb-1">
+                    <h1 class="mb-0" th:text="${project.name}">Project</h1>
+                    <span class="badge" th:classappend="${project.status.cssClass}" th:text="${project.status.label}">Active</span>
+                    <span class="badge prio-critical" th:if="${project.overdue}">Overdue</span>
+                </div>
+                <p th:text="'Requested on ' + ${#temporals.format(project.createdAt, 'd MMMM yyyy')}">date</p>
+            </div>
+            <form th:if="${project.status.name() == 'PENDING'}" th:action="@{/portal/projects/{id}/cancel(id=${project.id})}"
+                  method="post" data-confirm="Withdraw this project request?">
+                <button type="submit" class="btn btn-light"><svg th:replace="~{fragments/icons :: icon('x')}"></svg> Withdraw request</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="container portal-body">
+    <div class="alert alert-info" th:if="${project.status.name() == 'PENDING'}">
+        <svg th:replace="~{fragments/icons :: icon('clock')}"></svg>
+        <span>Your request is waiting for approval by a project manager. You can already submit tickets, they will be processed once work starts.</span>
+    </div>
+
+    <div class="grid grid-main">
+        <div class="stack">
+            <div class="card">
+                <div class="card-body row top" style="gap:28px">
+                    <div class="ring" th:style="'--p:' + ${project.progress}" th:attr="data-label=${project.progress} + '%'"></div>
+                    <div class="grow">
+                        <h3>About the project</h3>
+                        <p class="muted" th:text="${project.description}">Description</p>
+                        <div class="meta-row">
+                            <span><svg th:replace="~{fragments/icons :: icon('check-square')}"></svg><span th:text="${project.doneTaskCount} + ' / ' + ${project.plannedTaskCount} + ' tasks done'">2/4</span></span>
+                            <span><svg th:replace="~{fragments/icons :: icon('users')}"></svg><span th:text="${#sets.size(project.team)} + ' engineers'">4</span></span>
+                            <span th:if="${project.deadline != null}"><svg th:replace="~{fragments/icons :: icon('calendar')}"></svg><span th:text="'Deadline ' + ${#temporals.format(project.deadline, 'd MMM yyyy')}">date</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="tasks">
+                <div class="card-header"><h3>Tasks</h3><span class="muted small" th:text="${#lists.size(project.tasks)} + ' total'">4</span></div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(project.tasks)}">
+                    <table class="table">
+                        <thead><tr><th>Task</th><th>Engineer</th><th class="right">Hours</th><th class="right">Cost</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="task : ${project.tasks}">
+                            <td><div class="strong" th:text="${task.title}">Title</div><div class="xs muted" th:text="${task.description}">desc</div></td>
+                            <td>
+                                <div class="person" th:if="${task.developer != null}">
+                                    <span class="avatar avatar-sm" th:classappend="${'av-' + (task.developer.id % 6)}" th:text="${task.developer.initials}">AS</span>
+                                    <span class="small" th:text="${task.developer.name}">Name</span>
+                                </div>
+                                <span class="muted small" th:if="${task.developer == null}">Former engineer</span>
+                            </td>
+                            <td class="right" th:text="${task.estimatedHours}">24</td>
+                            <td class="right nowrap" th:text="${@fmt.money(task.cost)}">$840</td>
+                            <td><span class="badge" th:classappend="${task.status.cssClass}" th:text="${task.status.label}">Done</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(project.tasks)}">
+                    <svg th:replace="~{fragments/icons :: icon('layers')}"></svg>
+                    <h4>No tasks yet</h4>
+                    <p>Tasks will appear here as soon as the team starts working.</p>
+                </div>
+            </div>
+
+            <div class="card" id="tickets">
+                <div class="card-header"><h3>Tickets</h3><span class="muted small">Bug reports and change requests</span></div>
+                <div th:each="t : ${tickets}" class="ticket-item">
+                    <div class="row between">
+                        <div class="row">
+                            <span class="mono muted" th:text="'#' + ${t.id}">#1</span>
+                            <strong th:text="${t.title}">Title</strong>
+                        </div>
+                        <div class="row">
+                            <span class="badge" th:classappend="${t.priority.cssClass}" th:text="${t.priority.label}">High</span>
+                            <span class="badge" th:classappend="${t.status.cssClass}" th:text="${t.status.label}">Open</span>
+                        </div>
+                    </div>
+                    <p class="small muted mt-1 mb-0" th:text="${t.description}">desc</p>
+                    <div class="xs muted mt-1" th:text="${t.specialization.label} + ' · ' + ${#temporals.format(t.createdAt, 'd MMM yyyy, HH:mm')}">Backend</div>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(tickets)}">
+                    <svg th:replace="~{fragments/icons :: icon('message')}"></svg>
+                    <h4>No tickets</h4>
+                    <p>Found a bug or need a change? Use the form on the right.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="stack">
+            <div class="card">
+                <div class="card-header"><h3>Budget</h3><span class="kpi-icon green" style="width:34px;height:34px"><svg th:replace="~{fragments/icons :: icon('wallet')}"></svg></span></div>
+                <div class="card-body">
+                    <div class="kpi-value" th:text="${@fmt.money(project.budget)}">$15,000</div>
+                    <div class="kpi-label mb-2">Total budget</div>
+                    <div class="progress-label"><span>Committed to tasks</span><strong th:text="${project.budgetUsagePercent} + '%'">20%</strong></div>
+                    <div class="progress" th:classappend="${project.budgetUsagePercent > 85} ? 'warn'"><span th:style="'width:' + ${project.budgetUsagePercent} + '%'"></span></div>
+                    <dl class="detail-list" style="margin-top:22px">
+                        <div><dt>Delivered (done tasks)</dt><dd th:text="${@fmt.money(project.spentCost)}">$1,320</dd></div>
+                        <div><dt>Committed (all tasks)</dt><dd th:text="${@fmt.money(project.committedCost)}">$2,888</dd></div>
+                        <div><dt>Remaining</dt><dd th:text="${@fmt.money(project.remainingBudget)}">$12,112</dd></div>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3>Your team</h3></div>
+                <div th:each="dev : ${project.team}" class="member">
+                    <span class="avatar" th:classappend="${'av-' + (dev.id % 6)}" th:text="${dev.initials}">AS</span>
+                    <div class="grow">
+                        <div class="person-name" th:text="${dev.name}">Name</div>
+                        <div class="person-sub" th:text="${dev.level.label + ' ' + dev.specialization.label}">Senior Backend</div>
+                    </div>
+                    <span class="stars small"><svg th:replace="~{fragments/icons :: icon('star')}"></svg><span th:text="${dev.rating}">4.8</span></span>
+                </div>
+                <div class="empty" th:if="${#sets.isEmpty(project.team)}"><p class="mb-0">The team will be assembled after approval.</p></div>
+            </div>
+
+            <div class="card" th:if="${!project.status.closed}">
+                <div class="card-header"><h3>Submit a ticket</h3></div>
+                <div class="card-body">
+                    <form th:action="@{/portal/projects/{id}/tickets(id=${project.id})}" th:object="${ticketForm}" method="post" class="stack" novalidate>
+                        <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
+                            <label for="title">Title</label>
+                            <input id="title" th:field="*{title}" placeholder="e.g. Checkout button does not work">
+                            <div class="field-error" th:errors="*{title}"></div>
+                        </div>
+                        <div class="field">
+                            <label for="description">Details</label>
+                            <textarea id="description" th:field="*{description}" placeholder="Steps to reproduce, expected result…"></textarea>
+                            <div class="field-error" th:errors="*{description}"></div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="specialization">Area</label>
+                                <select id="specialization" th:field="*{specialization}">
+                                    <option th:each="s : ${specializations}" th:value="${s}" th:text="${s.label}">Backend</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="priority">Priority</label>
+                                <select id="priority" th:field="*{priority}">
+                                    <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.label}">Normal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block"><svg th:replace="~{fragments/icons :: icon('send')}"></svg> Submit ticket</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

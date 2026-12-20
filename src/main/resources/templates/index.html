@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Software development studio')}"></head>
+<body class="theme-glass">
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<section class="g-hero">
+    <div class="container">
+        <div class="hero-panel">
+            <div class="hero-mesh" aria-hidden="true"></div>
+            <div class="glass-torus t-hero" aria-hidden="true"></div>
+            <div class="glass-orb o-hero" aria-hidden="true"></div>
+
+            <div class="hero-copy">
+                <span class="hero-kicker">Full-cycle software studio · Bishkek</span>
+                <h1 class="cut">
+                    <span>We build</span>
+                    <span>the software</span>
+                    <span>your business</span>
+                    <span>runs on</span>
+                </h1>
+                <div class="hero-actions">
+                    <a th:href="${currentClient != null} ? @{/portal/projects/new} : @{/register}" class="pill pill-primary pill-lg">
+                        Start a project <span class="pill-arrow"><svg th:replace="~{fragments/icons :: icon('arrow-right')}"></svg></span>
+                    </a>
+                    <a th:href="@{/team}" class="pill pill-glass pill-lg">Meet the team</a>
+                </div>
+            </div>
+
+            <div class="float-note n1">
+                <span class="note-icon"><svg th:replace="~{fragments/icons :: icon('zap')}"></svg></span>
+                Every request becomes a tracked task
+            </div>
+            <div class="float-note n2">
+                <span class="note-icon"><svg th:replace="~{fragments/icons :: icon('layers')}"></svg></span>
+                Backend · Web · Mobile · DevOps · QA
+            </div>
+            <div class="float-award">
+                <div class="award-value"><th:block th:text="${stats.averageRating()}">4.6</th:block><span>★</span></div>
+                <div class="award-label">Average engineer rating</div>
+                <div class="award-sub" th:text="${stats.developers()} + ' engineers on staff'">8 engineers on staff</div>
+            </div>
+
+            <div class="float-live" th:if="${showcase != null}">
+                <div class="row between">
+                    <span class="live-dot">Live project</span>
+                    <strong th:text="${showcase.progress} + '%'">50%</strong>
+                </div>
+                <div class="live-name" th:text="${showcase.name}">Mobile Banking App</div>
+                <div class="progress sm mt-1"><span th:style="'width:' + ${showcase.progress} + '%'"></span></div>
+                <div class="avatar-stack mt-2">
+                    <span class="avatar avatar-sm" th:each="dev : ${showcase.team}"
+                          th:classappend="${'av-' + (dev.id % 6)}" th:text="${dev.initials}" th:title="${dev.name}">AS</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="g-section" id="services">
+    <div class="container">
+        <div class="panel">
+            <span class="panel-tab">services</span>
+            <div class="panel-head">
+                <h2 class="g-title">We know how to ship <span class="g-grad">even the boldest ideas</span> of our clients</h2>
+                <div class="quote-person" th:if="${!topDevelopers.isEmpty()}" th:with="lead=${topDevelopers[0]}">
+                    <span class="avatar" th:classappend="${'av-' + (lead.id % 6)}" th:text="${lead.initials}">AS</span>
+                    <div>
+                        <div class="qp-name" th:text="${lead.name}">Aigul</div>
+                        <div class="qp-role" th:text="${lead.level.label + ' ' + lead.specialization.label + ' engineer'}">Senior Backend</div>
+                    </div>
+                    <span class="qp-mark">&rdquo;</span>
+                </div>
+            </div>
+
+            <div class="svc-grid">
+                <div class="svc-intro">
+                    <div class="glass-torus t-intro" aria-hidden="true"></div>
+                    <p>We combine product thinking with solid engineering: one team covers the whole stack,
+                        and you see the budget, the people and every task in your personal portal.</p>
+                    <a th:href="@{/team}" class="pill pill-white">Our engineers <span class="pill-arrow"><svg th:replace="~{fragments/icons :: icon('arrow-right')}"></svg></span></a>
+                </div>
+                <a class="svc-card" th:each="s : ${services}" th:href="@{/team(specialization=${s.specialization()})}">
+                    <div class="svc-top">
+                        <span class="svc-icon"><svg th:replace="~{fragments/icons :: icon(${s.specialization().icon})}"></svg></span>
+                        <span class="corner-arrow"><svg th:replace="~{fragments/icons :: icon('arrow-right')}"></svg></span>
+                    </div>
+                    <h3 th:text="${s.specialization().label}">Backend</h3>
+                    <p th:text="${s.specialization().description}">Description</p>
+                    <div class="svc-foot">
+                        <span class="tag"><strong th:text="${s.developers()}">2</strong>&nbsp;<th:block th:text="${s.developers() == 1} ? 'engineer' : 'engineers'">engineers</th:block></span>
+                        <span class="tag" th:if="${s.minRate() != null}" th:text="'from ' + ${@fmt.money(s.minRate())} + '/h'">from $20/h</span>
+                        <span class="tag" th:if="${s.minRate() == null}">hiring</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="g-section" id="cases">
+    <div class="container">
+        <div class="panel">
+            <span class="panel-tab">cases</span>
+            <div class="panel-head">
+                <h2 class="g-title">Real projects, <span class="g-grad">tracked task by task</span> from request to release</h2>
+                <div class="quote-person" th:if="${topDevelopers.size() > 1}" th:with="lead=${topDevelopers[1]}">
+                    <span class="avatar" th:classappend="${'av-' + (lead.id % 6)}" th:text="${lead.initials}">TA</span>
+                    <div>
+                        <div class="qp-name" th:text="${lead.name}">Timur</div>
+                        <div class="qp-role" th:text="${lead.level.label + ' ' + lead.specialization.label + ' engineer'}">Senior DevOps</div>
+                    </div>
+                    <span class="qp-mark">&rdquo;</span>
+                </div>
+            </div>
+
+            <div class="filter-pills">
+                <a th:href="@{/team}" class="fp active">All</a>
+                <a class="fp" th:each="s : ${services}" th:href="@{/team(specialization=${s.specialization()})}"
+                   th:text="${s.specialization().label}">Backend</a>
+            </div>
+
+            <div class="case-grid">
+                <article class="case-card" th:each="p, it : ${cases}" th:classappend="${'case-' + it.index}">
+                    <div class="glass-orb o-case" aria-hidden="true"></div>
+                    <div class="case-head">
+                        <h3 th:text="${p.name}">Mobile Banking App</h3>
+                        <span class="case-client" th:text="${p.client.displayCompany}">Bishkek Bank</span>
+                    </div>
+                    <div class="case-screen">
+                        <div class="row between">
+                            <span class="badge" th:classappend="${p.status.cssClass}" th:text="${p.status.label}">In progress</span>
+                            <strong class="case-pct" th:text="${p.progress} + '%'">50%</strong>
+                        </div>
+                        <div class="progress sm mt-1"><span th:style="'width:' + ${p.progress} + '%'"></span></div>
+                        <div class="case-tasks" th:text="${p.doneTaskCount} + ' of ' + ${p.tasks.size()} + ' tasks delivered'">2 of 4 tasks delivered</div>
+                        <div class="avatar-stack">
+                            <span class="avatar avatar-sm" th:each="dev : ${p.team}"
+                                  th:classappend="${'av-' + (dev.id % 6)}" th:text="${dev.initials}" th:title="${dev.name}">AS</span>
+                        </div>
+                    </div>
+                    <p class="case-desc" th:text="${p.description}">Description</p>
+                </article>
+            </div>
+
+            <div class="center mt-4">
+                <a th:href="${currentClient != null} ? @{/portal/projects/new} : @{/register}" class="pill pill-primary pill-lg">Start your project</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="g-strip">
+    <div class="glass-torus t-strip" aria-hidden="true"></div>
+    <div class="container strip-row">
+        <div class="strip-card">
+            <span class="strip-icon"><svg th:replace="~{fragments/icons :: icon('users')}"></svg></span>
+            <div><strong th:text="${stats.developers()}">8</strong><span>engineers on staff</span></div>
+        </div>
+        <div class="strip-card">
+            <span class="strip-icon"><svg th:replace="~{fragments/icons :: icon('briefcase')}"></svg></span>
+            <div><strong th:text="${stats.projects()}">5</strong><span>projects in portfolio</span></div>
+        </div>
+        <div class="strip-card">
+            <span class="strip-icon"><svg th:replace="~{fragments/icons :: icon('building')}"></svg></span>
+            <div><strong th:text="${stats.clients()}">5</strong><span>happy clients</span></div>
+        </div>
+        <div class="strip-card">
+            <span class="strip-icon"><svg th:replace="~{fragments/icons :: icon('dollar')}"></svg></span>
+            <div><strong th:text="${@fmt.money(stats.revenue())}">$3,420</strong><span>of work delivered</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="g-section">
+    <div class="container">
+        <div class="panel panel-lilac">
+            <span class="panel-tab">who we are</span>
+            <div class="panel-head">
+                <h2 class="g-title">Engineers who make <span class="g-grad">your product stronger</span> every sprint</h2>
+                <div class="quote-person" th:if="${topDevelopers.size() > 2}" th:with="lead=${topDevelopers[2]}">
+                    <span class="avatar" th:classappend="${'av-' + (lead.id % 6)}" th:text="${lead.initials}">AT</span>
+                    <div>
+                        <div class="qp-name" th:text="${lead.name}">Aizada</div>
+                        <div class="qp-role" th:text="${lead.level.label + ' ' + lead.specialization.label + ' engineer'}">Senior Mobile</div>
+                    </div>
+                    <span class="qp-mark">&rdquo;</span>
+                </div>
+            </div>
+
+            <div class="team-grid">
+                <a class="team-card" th:each="dev : ${topDevelopers}" th:href="@{/team(specialization=${dev.specialization})}">
+                    <div class="row">
+                        <span class="avatar avatar-lg" th:classappend="${'av-' + (dev.id % 6)}" th:text="${dev.initials}">AS</span>
+                        <div class="grow">
+                            <div class="tc-name" th:text="${dev.name}">Name</div>
+                            <div class="tc-role" th:text="${dev.level.label + ' ' + dev.specialization.label}">Senior Backend</div>
+                        </div>
+                    </div>
+                    <div class="chips mt-2">
+                        <span class="chip" th:each="skill, it : ${dev.skillList}" th:if="${it.index < 3}" th:text="${skill}">Java</span>
+                    </div>
+                    <div class="tc-foot">
+                        <span class="stars"><svg th:replace="~{fragments/icons :: icon('star')}"></svg><span th:text="${dev.rating}">4.8</span></span>
+                        <span th:text="${dev.experience} + ' yrs'">7 yrs</span>
+                        <span th:text="${@fmt.money(dev.hourlyRate)} + '/h'">$35/h</span>
+                        <span class="corner-arrow sm"><svg th:replace="~{fragments/icons :: icon('arrow-right')}"></svg></span>
+                    </div>
+                </a>
+                <a class="team-card team-more" th:href="@{/team}">
+                    <span>See the whole team</span>
+                    <span class="corner-arrow"><svg th:replace="~{fragments/icons :: icon('arrow-right')}"></svg></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="g-section" id="process">
+    <div class="container">
+        <div class="panel">
+            <span class="panel-tab">how it works</span>
+            <div class="panel-head">
+                <h2 class="g-title">From idea to release <span class="g-grad">in four steps</span></h2>
+            </div>
+            <div class="step-grid">
+                <div class="g-step">
+                    <span class="g-step-num">01</span>
+                    <h3>Send a request</h3>
+                    <p>Create an account, describe your project, set a budget and a deadline.</p>
+                </div>
+                <div class="g-step">
+                    <span class="g-step-num">02</span>
+                    <h3>We assemble a team</h3>
+                    <p>A project manager approves the request and picks the right engineers.</p>
+                </div>
+                <div class="g-step">
+                    <span class="g-step-num">03</span>
+                    <h3>Track every task</h3>
+                    <p>Follow progress, budget usage and who is working on what in your portal.</p>
+                </div>
+                <div class="g-step">
+                    <span class="g-step-num">04</span>
+                    <h3>Request changes</h3>
+                    <p>Submit tickets with a priority, critical issues are handled first.</p>
+                </div>
+            </div>
+
+            <div class="g-cta mt-4">
+                <div class="glass-torus t-cta" aria-hidden="true"></div>
+                <div>
+                    <h2>Have a project in mind?</h2>
+                    <p>Tell us about it. It takes two minutes, and the first consultation is free.</p>
+                </div>
+                <a th:href="${currentClient != null} ? @{/portal/projects/new} : @{/register}" class="pill pill-white pill-lg">
+                    Start a project <span class="pill-arrow"><svg th:replace="~{fragments/icons :: icon('arrow-right')}"></svg></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

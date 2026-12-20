@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('dashboard')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Dashboard', 'Company overview in real time', ~{::.top-actions})}">
+            <div class="top-actions row">
+                <a th:href="@{/admin/projects/new}" class="btn btn-secondary"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg> New project</a>
+                <a th:href="@{/admin/tickets}" class="btn btn-primary"><svg th:replace="~{fragments/icons :: icon('zap')}"></svg> Process tickets</a>
+            </div>
+        </header>
+
+        <main class="admin-content stack">
+            <div class="grid grid-4">
+                <div class="card kpi-card">
+                    <div class="row between">
+                        <div>
+                            <div class="kpi-label">Revenue (done tasks)</div>
+                            <div class="kpi-value mt-1" th:text="${@fmt.money(stats.revenue())}">$4,568</div>
+                        </div>
+                        <div class="kpi-icon green"><svg th:replace="~{fragments/icons :: icon('dollar')}"></svg></div>
+                    </div>
+                    <div class="trend" th:text="${stats.tasksByStatus().get(taskStatuses[2])} + ' tasks delivered'">8 tasks delivered</div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="row between">
+                        <div>
+                            <div class="kpi-label">Budget in progress</div>
+                            <div class="kpi-value mt-1" th:text="${@fmt.money(stats.activeBudget())}">$37,000</div>
+                        </div>
+                        <div class="kpi-icon"><svg th:replace="~{fragments/icons :: icon('wallet')}"></svg></div>
+                    </div>
+                    <div class="trend" th:text="${stats.projectsByStatus().get(projectStatuses[1])} + ' active projects'">3 active</div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="row between">
+                        <div>
+                            <div class="kpi-label">Open tickets</div>
+                            <div class="kpi-value mt-1" th:text="${stats.openTickets()}">5</div>
+                        </div>
+                        <div class="kpi-icon amber"><svg th:replace="~{fragments/icons :: icon('inbox')}"></svg></div>
+                    </div>
+                    <div class="trend"><a th:href="@{/admin/tickets}">Open the queue →</a></div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="row between">
+                        <div>
+                            <div class="kpi-label">Engineers</div>
+                            <div class="kpi-value mt-1" th:text="${stats.developers()}">8</div>
+                        </div>
+                        <div class="kpi-icon pink"><svg th:replace="~{fragments/icons :: icon('users')}"></svg></div>
+                    </div>
+                    <div class="trend" th:text="'Average rating ' + ${stats.averageRating()} + ' ★ · ' + ${stats.clients()} + ' clients'">avg</div>
+                </div>
+            </div>
+
+            <div class="card" th:if="${!#lists.isEmpty(pendingProjects)}">
+                <div class="card-header">
+                    <h3>Waiting for approval</h3>
+                    <span class="badge st-pending" th:text="${#lists.size(pendingProjects)} + ' request(s)'">1</span>
+                </div>
+                <div class="member" th:each="p : ${pendingProjects}">
+                    <span class="kpi-icon amber" style="width:38px;height:38px"><svg th:replace="~{fragments/icons :: icon('briefcase')}"></svg></span>
+                    <div class="grow">
+                        <a class="person-name" th:href="@{/admin/projects/{id}(id=${p.id})}" th:text="${p.name}">Name</a>
+                        <div class="person-sub" th:text="${p.client.displayCompany} + ' · ' + ${@fmt.money(p.budget)} + ' · requested ' + ${#temporals.format(p.createdAt, 'd MMM')}">client</div>
+                    </div>
+                    <form th:action="@{/admin/projects/{id}/status(id=${p.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="value" value="ACTIVE">
+                        <button class="btn btn-success btn-sm"><svg th:replace="~{fragments/icons :: icon('check')}"></svg> Approve</button>
+                    </form>
+                    <form th:action="@{/admin/projects/{id}/status(id=${p.id})}" method="post" class="inline-form" data-confirm="Decline this project request?">
+                        <input type="hidden" name="value" value="CANCELLED">
+                        <button class="btn btn-danger btn-sm">Decline</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="card-header"><h3>Tasks by status</h3><span class="muted small" th:text="${stats.totalTasks()} + ' total'">10</span></div>
+                    <div class="card-body">
+                        <div class="stacked">
+                            <span th:each="s : ${taskStatuses}" th:class="${'bar-' + s.name().toLowerCase().replace('_', '-')}"
+                                  th:style="'width:' + (${stats.totalTasks()} > 0 ? ${stats.tasksByStatus().get(s) * 100.0 / stats.totalTasks()} : 0) + '%'"></span>
+                        </div>
+                        <div class="bar-list mt-3">
+                            <div class="bar-row" th:each="s : ${taskStatuses}">
+                                <span th:text="${s.label}">To do</span>
+                                <div class="bar"><span th:class="${'bar-' + s.name().toLowerCase().replace('_', '-')}"
+                                                       th:style="'width:' + (${stats.totalTasks()} > 0 ? ${stats.tasksByStatus().get(s) * 100.0 / stats.totalTasks()} : 0) + '%'"></span></div>
+                                <strong class="right" th:text="${stats.tasksByStatus().get(s)}">3</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Projects by status</h3><span class="muted small" th:text="${stats.projects()} + ' total'">5</span></div>
+                    <div class="card-body bar-list">
+                        <div class="bar-row" th:each="s : ${projectStatuses}">
+                            <span th:text="${s.label}">Pending</span>
+                            <div class="bar"><span th:class="${'bar-' + s.name().toLowerCase()}"
+                                                   th:style="'width:' + (${stats.projects()} > 0 ? ${stats.projectsByStatus().get(s) * 100.0 / stats.projects()} : 0) + '%'"></span></div>
+                            <strong class="right" th:text="${stats.projectsByStatus().get(s)}">1</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Engineers by skill</h3><a th:href="@{/admin/developers}" class="small">All →</a></div>
+                    <div class="card-body bar-list">
+                        <div class="bar-row" th:each="s : ${specializations}">
+                            <span th:text="${s.label}">Backend</span>
+                            <div class="bar"><span class="bar-spec"
+                                                   th:style="'width:' + ${stats.developersBySpecialization().get(s) * 100.0 / stats.maxDevelopersInSpecialization()} + '%'"></span></div>
+                            <strong class="right" th:text="${stats.developersBySpecialization().get(s)}">3</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header"><h3>Team workload</h3><span class="muted small">Active tasks per engineer</span></div>
+                    <div class="member" th:each="w : ${workloads}">
+                        <span class="avatar avatar-sm" th:classappend="${'av-' + (w.developer().id % 6)}" th:text="${w.developer().initials}">AS</span>
+                        <div class="grow">
+                            <div class="row between">
+                                <a class="person-name small" th:href="@{/admin/developers/{id}(id=${w.developer().id})}" th:text="${w.developer().name}">Name</a>
+                                <span class="xs muted" th:text="${w.activeTasks()} + ' / ' + ${w.capacity()}">2/4</span>
+                            </div>
+                            <div class="progress sm mt-1" th:classappend="${w.loadPercent >= 100} ? 'warn'"><span th:style="'width:' + ${w.loadPercent} + '%'"></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Ticket queue</h3><a th:href="@{/admin/tickets}" class="small">Open queue →</a></div>
+                    <div class="queue-item" th:each="t, it : ${queue}" th:classappend="${it.first} ? 'first'">
+                        <span class="queue-pos" th:text="${it.count}">1</span>
+                        <div class="grow">
+                            <div class="strong" th:text="${t.title}">Title</div>
+                            <div class="xs muted" th:text="${t.clientName} + ' · ' + ${t.projectName}">client</div>
+                        </div>
+                        <span class="badge" th:classappend="${t.priority.cssClass}" th:text="${t.priority.label}">Critical</span>
+                    </div>
+                    <div class="empty" th:if="${#lists.isEmpty(queue)}">
+                        <svg th:replace="~{fragments/icons :: icon('check-circle')}"></svg>
+                        <h4>Inbox zero</h4><p class="mb-0">No open tickets.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3>Recent projects</h3><a th:href="@{/admin/projects}" class="small">All projects →</a></div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Project</th><th>Client</th><th>Team</th><th style="width:200px">Progress</th><th class="right">Budget</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${projects}">
+                            <td><a class="strong" th:href="@{/admin/projects/{id}(id=${p.id})}" th:text="${p.name}">Name</a></td>
+                            <td class="muted" th:text="${p.client.displayCompany}">Client</td>
+                            <td><div class="avatar-stack"><span class="avatar avatar-sm" th:each="d : ${p.team}" th:classappend="${'av-' + (d.id % 6)}" th:text="${d.initials}" th:title="${d.name}">AS</span></div></td>
+                            <td><div class="progress-label mb-0"><span></span><span th:text="${p.progress} + '%'">50%</span></div><div class="progress sm"><span th:style="'width:' + ${p.progress} + '%'"></span></div></td>
+                            <td class="right nowrap" th:text="${@fmt.money(p.budget)}">$15,000</td>
+                            <td><span class="badge" th:classappend="${p.status.cssClass}" th:text="${p.status.label}">Active</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

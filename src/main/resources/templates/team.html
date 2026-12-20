@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Our team')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<section class="page-hero">
+    <div class="container">
+        <span class="eyebrow">Our team</span>
+        <h1>Engineers behind your product</h1>
+        <p>Search by name or technology, filter by specialization and sort by rating, price or experience.</p>
+    </div>
+</section>
+
+<section class="container page-body">
+    <form class="card filters" method="get" th:action="@{/team}">
+        <div class="input-icon">
+            <svg th:replace="~{fragments/icons :: icon('search')}"></svg>
+            <input class="input" type="search" name="q" th:value="${q}" placeholder="Search by name or skill, e.g. Spring, React, Flutter">
+        </div>
+        <select class="input" name="specialization" data-autosubmit>
+            <option value="">All specializations</option>
+            <option th:each="s : ${specializations}" th:value="${s}" th:text="${s.label}"
+                    th:selected="${s == selectedSpecialization}">Backend</option>
+        </select>
+        <select class="input" name="sort" data-autosubmit>
+            <option value="rating" th:selected="${sort == 'rating'}">Best rated</option>
+            <option value="rate" th:selected="${sort == 'rate'}">Lowest rate</option>
+            <option value="experience" th:selected="${sort == 'experience'}">Most experienced</option>
+            <option value="name" th:selected="${sort == 'name'}">Name A–Z</option>
+            <option value="specialization" th:selected="${sort == 'specialization'}">Specialization</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <div class="row wrap mt-3 mb-3">
+        <a class="chip-link" th:href="@{/team(sort=${sort})}" th:classappend="${selectedSpecialization == null} ? 'active'">All</a>
+        <a class="chip-link" th:each="s : ${specializations}" th:href="@{/team(specialization=${s}, sort=${sort})}"
+           th:classappend="${s == selectedSpecialization} ? 'active'">
+            <svg th:replace="~{fragments/icons :: icon(${s.icon})}"></svg><span th:text="${s.label}">Backend</span>
+        </a>
+        <span class="muted small" style="margin-left:auto" th:text="${#lists.size(developers)} + ' engineers found'">8 found</span>
+    </div>
+
+    <div class="grid grid-3" th:if="${!#lists.isEmpty(developers)}">
+        <div class="card card-hover dev-card" th:each="dev : ${developers}">
+            <div class="head">
+                <span class="avatar avatar-lg" th:classappend="${'av-' + (dev.id % 6)}" th:text="${dev.initials}">AS</span>
+                <div class="grow">
+                    <div class="name" th:text="${dev.name}">Name</div>
+                    <div class="role" th:text="${dev.level.label + ' · ' + dev.specialization.label}">Senior · Backend</div>
+                </div>
+                <span class="chip chip-primary">
+                    <svg th:replace="~{fragments/icons :: icon(${dev.specialization.icon})}"></svg>
+                </span>
+            </div>
+            <div class="dev-stats">
+                <div><strong class="stars"><svg th:replace="~{fragments/icons :: icon('star')}"></svg><span th:text="${dev.rating}">4.8</span></strong><span>Rating</span></div>
+                <div><strong th:text="${dev.experience} + ' yrs'">7 yrs</strong><span>Experience</span></div>
+                <div><strong th:text="${@fmt.money(dev.hourlyRate)}">$35</strong><span>Per hour</span></div>
+            </div>
+            <div class="chips">
+                <span class="chip" th:each="skill : ${dev.skillList}" th:text="${skill}">Java</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card empty" th:if="${#lists.isEmpty(developers)}">
+        <svg th:replace="~{fragments/icons :: icon('search')}"></svg>
+        <h4>No engineers match your search</h4>
+        <p>Try another skill or <a th:href="@{/team}">reset the filters</a>.</p>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

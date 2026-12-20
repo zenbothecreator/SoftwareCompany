@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin sign in')}"></head>
+<body>
+<div class="auth-page">
+    <aside class="auth-side admin-side">
+        <a th:href="@{/}" class="brand">
+            <span class="brand-mark"><svg th:replace="~{fragments/icons :: icon('code')}"></svg></span> DevStudio <small>admin</small>
+        </a>
+        <div>
+            <h2>Management console</h2>
+            <p>Approve project requests, build teams, assign tasks and process the ticket queue.</p>
+        </div>
+        <div class="auth-quote">
+            <div class="row"><svg th:replace="~{fragments/icons :: icon('shield')}"></svg> Restricted area, staff only</div>
+        </div>
+    </aside>
+    <main class="auth-main">
+        <div class="auth-card">
+            <a th:href="@{/}" class="btn btn-ghost btn-sm mb-2"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg> Back to site</a>
+            <h1>Admin sign in</h1>
+            <p class="lead">Use the administrator credentials from application.properties.</p>
+
+            <div class="alert alert-error" th:if="${loginError}">
+                <svg th:replace="~{fragments/icons :: icon('alert')}"></svg><span th:text="${loginError}">Error</span>
+            </div>
+
+            <form th:action="@{/admin/login}" th:object="${form}" method="post" class="stack" novalidate>
+                <div class="field" th:classappend="${#fields.hasErrors('username')} ? 'has-error'">
+                    <label for="username">Username</label>
+                    <input id="username" th:field="*{username}" placeholder="admin" autofocus>
+                    <div class="field-error" th:errors="*{username}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" th:field="*{password}" placeholder="••••••••">
+                    <div class="field-error" th:errors="*{password}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block"><svg th:replace="~{fragments/icons :: icon('lock')}"></svg> Sign in</button>
+            </form>
+            <div class="demo-box"><strong>Demo:</strong> <code>admin</code> / <code>admin123</code></div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My projects')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<section class="portal-hero">
+    <div class="container row between wrap">
+        <div>
+            <p class="small">Client portal</p>
+            <h1 th:text="'Hello, ' + ${currentClient.name.split(' ')[0]} + ' 👋'">Hello</h1>
+            <p th:text="${currentClient.displayCompany} + ' · ' + ${currentClient.email}">Company</p>
+        </div>
+        <a th:href="@{/portal/projects/new}" class="btn btn-white btn-lg">
+            <svg th:replace="~{fragments/icons :: icon('plus')}"></svg> New project request
+        </a>
+    </div>
+</section>
+
+<section class="container portal-body">
+    <div class="grid grid-4">
+        <div class="card kpi">
+            <div class="kpi-icon"><svg th:replace="~{fragments/icons :: icon('briefcase')}"></svg></div>
+            <div><div class="kpi-value" th:text="${#lists.size(projects)}">3</div><div class="kpi-label">Projects</div></div>
+        </div>
+        <div class="card kpi">
+            <div class="kpi-icon cyan"><svg th:replace="~{fragments/icons :: icon('activity')}"></svg></div>
+            <div><div class="kpi-value" th:text="${activeCount}">1</div><div class="kpi-label">In progress</div></div>
+        </div>
+        <div class="card kpi">
+            <div class="kpi-icon amber"><svg th:replace="~{fragments/icons :: icon('inbox')}"></svg></div>
+            <div><div class="kpi-value" th:text="${openTickets}">2</div><div class="kpi-label">Open tickets</div></div>
+        </div>
+        <div class="card kpi">
+            <div class="kpi-icon green"><svg th:replace="~{fragments/icons :: icon('wallet')}"></svg></div>
+            <div><div class="kpi-value" th:text="${@fmt.money(totalSpent)}">$1,320</div><div class="kpi-label">Delivered work</div></div>
+        </div>
+    </div>
+
+    <div class="row between mt-4 mb-2">
+        <h2 class="mb-0">Your projects</h2>
+    </div>
+
+    <div class="grid grid-2" th:if="${!#lists.isEmpty(projects)}">
+        <a class="card card-hover project-card" th:each="p : ${projects}" th:href="@{/portal/projects/{id}(id=${p.id})}">
+            <div class="row between top">
+                <div class="grow">
+                    <div class="title" th:text="${p.name}">Project</div>
+                    <div class="xs muted" th:text="'Requested ' + ${#temporals.format(p.createdAt, 'd MMM yyyy')}">Requested</div>
+                </div>
+                <span class="badge" th:classappend="${p.status.cssClass}" th:text="${p.status.label}">Active</span>
+            </div>
+            <p class="desc" th:text="${p.description}">Description</p>
+            <div>
+                <div class="progress-label"><span th:text="${p.doneTaskCount} + ' of ' + ${p.plannedTaskCount} + ' tasks done'">2 of 4</span><strong th:text="${p.progress} + '%'">50%</strong></div>
+                <div class="progress"><span th:style="'width:' + ${p.progress} + '%'"></span></div>
+            </div>
+            <div class="row between">
+                <div class="meta-row">
+                    <span><svg th:replace="~{fragments/icons :: icon('wallet')}"></svg><span th:text="${@fmt.money(p.budget)}">$15,000</span></span>
+                    <span th:if="${p.deadline != null}"><svg th:replace="~{fragments/icons :: icon('calendar')}"></svg><span th:text="${#temporals.format(p.deadline, 'd MMM yyyy')}">date</span></span>
+                </div>
+                <div class="avatar-stack">
+                    <span class="avatar avatar-sm" th:each="dev : ${p.team}" th:classappend="${'av-' + (dev.id % 6)}"
+                          th:text="${dev.initials}" th:title="${dev.name}">AS</span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="card empty" th:if="${#lists.isEmpty(projects)}">
+        <svg th:replace="~{fragments/icons :: icon('rocket')}"></svg>
+        <h4>No projects yet</h4>
+        <p>Send us your first request and we will get back to you within a day.</p>
+        <a th:href="@{/portal/projects/new}" class="btn btn-primary">Request a project</a>
+    </div>
+
+    <div class="card mt-4" th:if="${!#lists.isEmpty(tickets)}">
+        <div class="card-header"><h3>Your tickets</h3><span class="muted small">Most recent first</span></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>#</th><th>Ticket</th><th>Project</th><th>Priority</th><th>Status</th><th>Created</th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${tickets}">
+                    <td class="mono muted" th:text="${t.id}">1</td>
+                    <td class="strong" th:text="${t.title}">Title</td>
+                    <td><a th:href="@{/portal/projects/{id}(id=${t.projectId})}" th:text="${t.projectName}">Project</a></td>
+                    <td><span class="badge" th:classappend="${t.priority.cssClass}" th:text="${t.priority.label}">High</span></td>
+                    <td><span class="badge" th:classappend="${t.status.cssClass}" th:text="${t.status.label}">Open</span></td>
+                    <td class="muted small nowrap" th:text="${#temporals.format(t.createdAt, 'd MMM, HH:mm')}">date</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<aside th:fragment="sidebar(active)" class="sidebar">
+    <a th:href="@{/admin}" class="brand">
+        <span class="brand-mark"><svg th:replace="~{fragments/icons :: icon('code')}"></svg></span>
+        DevStudio <small>admin</small>
+    </a>
+
+    <div class="side-label">Overview</div>
+    <nav class="side-nav">
+        <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">
+            <svg th:replace="~{fragments/icons :: icon('grid')}"></svg> Dashboard
+        </a>
+    </nav>
+
+    <div class="side-label">Delivery</div>
+    <nav class="side-nav">
+        <a th:href="@{/admin/projects}" th:classappend="${active == 'projects'} ? 'active'">
+            <svg th:replace="~{fragments/icons :: icon('briefcase')}"></svg> Projects
+        </a>
+        <a th:href="@{/admin/tasks}" th:classappend="${active == 'tasks'} ? 'active'">
+            <svg th:replace="~{fragments/icons :: icon('check-square')}"></svg> Tasks
+        </a>
+        <a th:href="@{/admin/tickets}" th:classappend="${active == 'tickets'} ? 'active'">
+            <svg th:replace="~{fragments/icons :: icon('inbox')}"></svg> Ticket queue
+            <span class="count" th:if="${openTicketCount != null and openTicketCount > 0}" th:text="${openTicketCount}">3</span>
+        </a>
+    </nav>
+
+    <div class="side-label">People</div>
+    <nav class="side-nav">
+        <a th:href="@{/admin/developers}" th:classappend="${active == 'developers'} ? 'active'">
+            <svg th:replace="~{fragments/icons :: icon('users')}"></svg> Developers
+        </a>
+        <a th:href="@{/admin/clients}" th:classappend="${active == 'clients'} ? 'active'">
+            <svg th:replace="~{fragments/icons :: icon('building')}"></svg> Clients
+        </a>
+    </nav>
+
+    <div class="side-label">System</div>
+    <nav class="side-nav">
+        <a th:href="@{/h2-console}" target="_blank">
+            <svg th:replace="~{fragments/icons :: icon('database')}"></svg> H2 console
+        </a>
+        <a th:href="@{/api/stats}" target="_blank">
+            <svg th:replace="~{fragments/icons :: icon('code')}"></svg> REST API
+        </a>
+        <a th:href="@{/}" target="_blank">
+            <svg th:replace="~{fragments/icons :: icon('external')}"></svg> Public website
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <form th:action="@{/admin/logout}" method="post">
+            <button type="submit" class="btn btn-light btn-block">
+                <svg th:replace="~{fragments/icons :: icon('logout')}"></svg> Sign out
+            </button>
+        </form>
+    </div>
+</aside>
+
+<header th:fragment="topbar(title, subtitle, actions)" class="topbar">
+    <div>
+        <h1 th:text="${title}">Title</h1>
+        <div class="sub" th:if="${subtitle != null}" th:text="${subtitle}">Subtitle</div>
+    </div>
+    <div class="row">
+        <th:block th:replace="${actions}"></th:block>
+    </div>
+</header>
+
+</body>
+</html>
